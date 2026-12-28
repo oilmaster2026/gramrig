@@ -1,18 +1,17 @@
 interface Props {
   user: any
-  onBuy?: (minerId: number) => void
   onRefresh?: () => void
 }
 
 const miners = [
-  { id: 1, name: 'Стартовый', power: 50, income: 0.00175, price: 0.5, days: 365 },
-  { id: 2, name: 'Mini', power: 100, income: 0.0035, price: 1, days: 365 },
-  { id: 3, name: 'Pro', power: 300, income: 0.0105, price: 3, days: 365 },
-  { id: 4, name: 'Ultra', power: 500, income: 0.0175, price: 5, days: 365 },
-  { id: 5, name: 'Giga', power: 2000, income: 0.07, price: 20, days: 365 },
+  { id: 'starter', name: 'Стартовый', power: 50, income: 0.00175, price: 0.5, days: 365 },
+  { id: 'mini', name: 'Mini', power: 100, income: 0.0035, price: 1, days: 365 },
+  { id: 'pro', name: 'Pro', power: 300, income: 0.0105, price: 3, days: 365 },
+  { id: 'ultra', name: 'Ultra', power: 500, income: 0.0175, price: 5, days: 365 },
+  { id: 'giga', name: 'Giga', power: 2000, income: 0.07, price: 20, days: 365 },
 ]
 
-export function Shop({ user, onBuy, onRefresh }: Props) {
+export function Shop({ user, onRefresh }: Props) {
   const balance = user?.balanceGram ?? 0
 
   const handleBuy = async (miner: typeof miners[0]) => {
@@ -20,24 +19,20 @@ export function Shop({ user, onBuy, onRefresh }: Props) {
       alert('Недостаточно GRAM')
       return
     }
-    if (onBuy) {
-      onBuy(miner.id)
-    } else if (onRefresh) {
-      // fallback если onBuy не передан
-      try {
-        const res = await fetch('http://localhost:3001/miners/buy', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ telegramId: '12345', minerId: miner.id })
-        })
-        if (res.ok) onRefresh()
-        else {
-          const err = await res.json().catch(() => ({}))
-          alert(err.error || 'Ошибка покупки')
-        }
-      } catch {
-        alert('Ошибка сети')
+    try {
+      const res = await fetch('https://gramrig-backend.onrender.com/api/miners/buy', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ telegramId: '12345', minerId: miner.id })
+      })
+      if (res.ok) {
+        if (onRefresh) onRefresh()
+      } else {
+        const err = await res.json().catch(() => ({}))
+        alert(err.error || 'Ошибка покупки')
       }
+    } catch (e) {
+      alert('Ошибка сети')
     }
   }
 
