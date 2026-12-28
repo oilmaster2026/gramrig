@@ -16,7 +16,7 @@ export default function App() {
 
   const loadUser = async () => {
     try {
-      const res = await fetch(`${API}/me?telegramId=${TELEGRAM_ID}`)
+      const res = await fetch(`${API}/api/me?telegramId=${TELEGRAM_ID}`)
       if (res.ok) {
         const data = await res.json()
         setUser(data)
@@ -34,7 +34,7 @@ export default function App() {
 
   const handleClaim = async () => {
     try {
-      await fetch(`${API}/claim`, {
+      await fetch(`${API}/api/income/claim`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ telegramId: TELEGRAM_ID })
