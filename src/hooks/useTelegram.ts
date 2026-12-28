@@ -1,31 +1,18 @@
 import { useEffect, useState } from 'react'
 
-interface TelegramUser {
-  id?: number
-  first_name?: string
-  username?: string
-  photo_url?: string
-}
-
 export function useTelegram() {
-  const [isReady, setIsReady] = useState(true) // сразу готово
-  const [user] = useState<TelegramUser>({
-    first_name: 'Игрок',
-    username: 'testuser'
-  })
+  const [user, setUser] = useState<any>(null)
 
   useEffect(() => {
-    // Пытаемся подключиться к Telegram, но не блокируем интерфейс
-    import('@twa-dev/sdk')
-      .then((module) => {
-        const WebApp = module.default
-        try {
-          WebApp.ready()
-          WebApp.expand()
-        } catch (_) {}
-      })
-      .catch(() => {})
+    const tg = (window as any).Telegram?.WebApp
+    if (tg) {
+      tg.ready()
+      tg.expand()
+      setUser(tg.initDataUnsafe?.user || null)
+    } else {
+      setUser({ id: 12345, first_name: 'Test' })
+    }
   }, [])
 
-  return { user, isReady }
+  return { user }
 }

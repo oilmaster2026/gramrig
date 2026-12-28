@@ -112,26 +112,16 @@ function App() {
         {tab === 'shop' && user && (
   <Shop user={user} onRefresh={loadUser} />
 )}
-        {tab === 'tasks' && (
-          <Tasks
-            streak={user.checkinStreak}
-            onCheckin={async () => {
-              const { checkin } = await import('./api')
-              try {
-                const res = await checkin()
-                alert(res.message)
-                loadUser()
-              } catch (e: any) {
-                alert(e.message)
-              }
-            }}
-          />
-        )}
-        {tab === 'balance' && <Balance balance={user.balanceGram} />}
-        {tab === 'profile' && <Profile user={user} tgUser={tgUser} />}
-      </main>
-
-      <BottomNav tab={tab} setTab={setTab} />
+        {tab === 'tasks' && user && (
+  <Tasks user={user} onRefresh={loadUser} />
+)}
+{tab === 'balance' && user && (
+  <Balance user={user} />
+)}
+{tab === 'profile' && user && (
+  <Profile user={user} />
+)}
+<BottomNav tab={tab} setTab={(t: string) => setTab(t as any)} />
     </div>
   )
 }
