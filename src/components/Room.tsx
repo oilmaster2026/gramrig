@@ -58,6 +58,27 @@ export function Room({ user, onClaim }: Props) {
       }}>
 
 
+
+import { Wheel } from './Wheel'
+
+// В компоненте:
+const [showWheel, setShowWheel] = useState(false)
+
+const handleWin = async (prize: string, amount: number) => {
+  try {
+    await fetch('https://gramrig-backend.onrender.com/api/wheel/win', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ telegramId: '12345', amount })
+    })
+    onRefresh()
+  } catch (e) {
+    console.error(e)
+  }
+}
+        
+
+
 <div style={{ fontSize: 11, color: '#888', marginTop: 2 }}>
   Накоплено: +{pendingIncome.toFixed(6)} GRAM
 </div>
@@ -464,6 +485,11 @@ useEffect(() => {
           </div>
         </div>
       </div>
+
+
+      {showWheel && (
+  <Wheel onClose={() => setShowWheel(false)} onWin={handleWin} />
+)}
 
       {/* Статистика */}
       <div style={{
