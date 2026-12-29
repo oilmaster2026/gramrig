@@ -4,6 +4,9 @@ interface Props {
   onRefresh: () => void
 }
 
+import { useState } from 'react'
+import { Wheel } from './Wheel'
+
 export function Room({ user, onClaim }: Props) {
   const miners = user.miners || []
   const slots = [
@@ -77,7 +80,20 @@ const handleWin = async (prize: string, amount: number) => {
   }
 }
         
+const [showWheel, setShowWheel] = useState(false)
 
+const handleWin = async (prize: string, amount: number) => {
+  try {
+    await fetch('https://gramrig-backend.onrender.com/api/wheel/win', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ telegramId: '12345', amount })
+    })
+    onRefresh()
+  } catch (e) {
+    console.error(e)
+  }
+}
 
 <div style={{ fontSize: 11, color: '#888', marginTop: 2 }}>
   Накоплено: +{pendingIncome.toFixed(6)} GRAM
@@ -267,14 +283,18 @@ useEffect(() => {
         </div>
 
         {/* Колесо */}
-        <div style={{
-          position: 'absolute', top: 10, right: 6,
-          width: 44, height: 44,
-          background: 'linear-gradient(135deg, #f5c542, #e0a820)',
-          borderRadius: '50%',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          boxShadow: '0 2px 10px rgba(245,197,66,0.4)'
-        }}>
+<div 
+  onClick={() => setShowWheel(true)}
+  style={{
+    position: 'absolute', top: 10, right: 6,
+    width: 44, height: 44,
+    background: 'linear-gradient(135deg, #f5c542, #e0a820)',
+    borderRadius: '50%',
+    display: 'flex', alignItems: 'center', justifyContent: 'center',
+    boxShadow: '0 2px 10px rgba(245,197,66,0.4)',
+    cursor: 'pointer'
+  }}
+>
           <div className="wheel" style={{
             width: 30, height: 30,
             border: '3px solid #000',
@@ -516,7 +536,9 @@ useEffect(() => {
           <div style={{ fontSize: 14, fontWeight: 700, color: '#f5c542' }}>0.19 GRAM</div>
           <div style={{ fontSize: 8, color: '#666' }}>Сумма выводов</div>
         </div>
-      </div>
+      </div>{showWheel && (
+  <Wheel onClose={() => setShowWheel(false)} onWin={handleWin} />
+)}
     </div>
   )
 }
