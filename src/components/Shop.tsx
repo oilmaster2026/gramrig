@@ -4,11 +4,14 @@ interface Props {
 }
 
 const miners = [
-  { id: 'starter', name: 'Стартовый майнер', power: 50, income: 0.00175, price: 0.5, stars: 33, days: 365, color: '#22c55e', gpus: 1 },
-  { id: 'mini', name: 'Майнер Mini', power: 100, income: 0.0035, price: 1, stars: 60, days: 365, color: '#3b82f6', gpus: 2 },
-  { id: 'pro', name: 'Майнер Pro', power: 300, income: 0.0105, price: 3, stars: 169, days: 365, color: '#a855f7', gpus: 3 },
-  { id: 'ultra', name: 'Майнер Ultra', power: 500, income: 0.0175, price: 5, stars: 280, days: 365, color: '#f59e0b', gpus: 4 },
-  { id: 'giga', name: 'Майнер Giga', power: 2000, income: 0.07, price: 20, stars: 1096, days: 365, color: '#ef4444', gpus: 6 },
+  { id: 'starter', name: 'Стартовый майнер', power: 50, income: 0.00175, price: 0.5, stars: 33, days: 365, color: '#22c55e', gpus: 1, payback: 286 },
+  { id: 'mini', name: 'Майнер Mini', power: 100, income: 0.0035, price: 1, stars: 60, days: 365, color: '#3b82f6', gpus: 2, payback: 286 },
+  { id: 'pro', name: 'Майнер Pro', power: 300, income: 0.0105, price: 3, stars: 169, days: 365, color: '#a855f7', gpus: 3, payback: 286 },
+  { id: 'ultra', name: 'Майнер Ultra', power: 500, income: 0.0175, price: 5, stars: 280, days: 365, color: '#f59e0b', gpus: 4, payback: 286 },
+  { id: 'giga', name: 'Майнер Giga', power: 2000, income: 0.07, price: 20, stars: 1096, days: 365, color: '#ef4444', gpus: 6, payback: 286 },
+  { id: 'tera', name: 'Майнер Tera', power: 5000, income: 0.175, price: 50, stars: 2740, days: 365, color: '#ec4899', gpus: 8, payback: 286 },
+  { id: 'peta', name: 'Майнер Peta', power: 10000, income: 0.35, price: 100, stars: 5480, days: 365, color: '#8b5cf6', gpus: 10, payback: 286 },
+  { id: 'exa', name: 'Майнер Exa', power: 20000, income: 0.7, price: 200, stars: 10960, days: 365, color: '#06b6d4', gpus: 12, payback: 286 },
 ]
 
 export function Shop({ user, onRefresh }: Props) {
@@ -71,6 +74,7 @@ export function Shop({ user, onRefresh }: Props) {
       {/* Карточки */}
       {miners.map((m) => {
         const canBuy = balance >= m.price
+        const yearIncome = (m.income * 365).toFixed(2)
         return (
           <div
             key={m.id}
@@ -100,7 +104,10 @@ export function Shop({ user, onRefresh }: Props) {
               <div style={{ flex: 1 }}>
                 <div style={{ fontWeight: 600, fontSize: 14, marginBottom: 2 }}>{m.name}</div>
                 <div style={{ fontSize: 11, color: '#22c55e' }}>
-                  {m.power} GH/s • +{m.income} GRAM/день • {m.days} дней
+                  {m.power} GH/s • +{m.income} GRAM/день
+                </div>
+                <div style={{ fontSize: 10, color: '#888', marginTop: 2 }}>
+                  Окупаемость: {m.payback} дней • +{yearIncome} GRAM/год
                 </div>
               </div>
 
@@ -120,7 +127,7 @@ export function Shop({ user, onRefresh }: Props) {
                   minWidth: 70
                 }}
               >
-                {m.price.toFixed(2)} GRAM
+                {m.price} GRAM
               </button>
             </div>
 
@@ -152,12 +159,16 @@ export function Shop({ user, onRefresh }: Props) {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: 4,
-              padding: '0 8px'
+              gap: 3,
+              padding: '0 6px',
+              flexWrap: 'wrap'
             }}>
-              {[...Array(m.gpus)].map((_, i) => (
-                <GPUCard key={i} color={m.color} delay={i * 0.15} />
+              {[...Array(Math.min(m.gpus, 8))].map((_, i) => (
+                <GPUCard key={i} color={m.color} delay={i * 0.1} />
               ))}
+              {m.gpus > 8 && (
+                <span style={{ fontSize: 10, color: '#666' }}>+{m.gpus - 8}</span>
+              )}
             </div>
           </div>
         )
@@ -181,10 +192,10 @@ function GPUIcon({ color, size }: { color: string; size: number }) {
 function GPUCard({ color, delay }: { color: string; delay: number }) {
   return (
     <div className="gpu-glow" style={{
-      width: 36,
-      height: 32,
+      width: 28,
+      height: 26,
       background: 'linear-gradient(180deg, #2a2a2a, #1a1a1a)',
-      borderRadius: 3,
+      borderRadius: 2,
       border: `1px solid ${color}`,
       position: 'relative',
       display: 'flex',
@@ -193,78 +204,24 @@ function GPUCard({ color, delay }: { color: string; delay: number }) {
       animationDelay: `${delay}s`,
       color
     }}>
-      {/* Вентиляторы */}
-      <div style={{ display: 'flex', gap: 4 }}>
+      <div style={{ display: 'flex', gap: 2 }}>
         <div className="fan" style={{
-          width: 12,
-          height: 12,
-          border: `1.5px solid ${color}`,
+          width: 8, height: 8,
+          border: `1px solid ${color}`,
           borderRadius: '50%',
-          position: 'relative',
           animationDelay: `${delay}s`
-        }}>
-          <div style={{
-            position: 'absolute',
-            top: '50%', left: '50%',
-            width: 4, height: 4,
-            background: color,
-            borderRadius: '50%',
-            transform: 'translate(-50%, -50%)'
-          }} />
-          <div style={{
-            position: 'absolute',
-            top: 1, left: '50%',
-            width: 1, height: 4,
-            background: color,
-            transform: 'translateX(-50%)'
-          }} />
-          <div style={{
-            position: 'absolute',
-            bottom: 1, left: '50%',
-            width: 1, height: 4,
-            background: color,
-            transform: 'translateX(-50%)'
-          }} />
-        </div>
+        }} />
         <div className="fan" style={{
-          width: 12,
-          height: 12,
-          border: `1.5px solid ${color}`,
+          width: 8, height: 8,
+          border: `1px solid ${color}`,
           borderRadius: '50%',
-          position: 'relative',
           animationDelay: `${delay + 0.1}s`
-        }}>
-          <div style={{
-            position: 'absolute',
-            top: '50%', left: '50%',
-            width: 4, height: 4,
-            background: color,
-            borderRadius: '50%',
-            transform: 'translate(-50%, -50%)'
-          }} />
-          <div style={{
-            position: 'absolute',
-            top: 1, left: '50%',
-            width: 1, height: 4,
-            background: color,
-            transform: 'translateX(-50%)'
-          }} />
-          <div style={{
-            position: 'absolute',
-            bottom: 1, left: '50%',
-            width: 1, height: 4,
-            background: color,
-            transform: 'translateX(-50%)'
-          }} />
-        </div>
+        }} />
       </div>
-      {/* LED индикатор */}
       <div className="led" style={{
-        position: 'absolute',
-        top: 2, right: 2,
-        width: 3, height: 3,
-        background: color,
-        borderRadius: '50%',
+        position: 'absolute', top: 1, right: 1,
+        width: 2, height: 2,
+        background: color, borderRadius: '50%',
         animationDelay: `${delay}s`
       }} />
     </div>
