@@ -83,7 +83,17 @@ export function Room({ user, onClaim }: Props) {
           Забрать доход
         </button>
       </div>
+const [pendingIncome, setPendingIncome] = useState(0)
 
+useEffect(() => {
+  if (user?.dailyIncome && user?.lastCheckin) {
+    const now = Date.now()
+    const last = new Date(user.lastCheckin).getTime()
+    const hours = (now - last) / (1000 * 60 * 60)
+    const pending = (user.dailyIncome / 24) * Math.min(hours, 24)
+    setPendingIncome(pending)
+  }
+}, [user])
       {/* Заголовок */}
       <div style={{
         display: 'flex',
