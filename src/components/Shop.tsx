@@ -4,11 +4,11 @@ interface Props {
 }
 
 const miners = [
-  { id: 'starter', name: 'Стартовый майнер', power: 50, income: 0.00175, price: 0.5, stars: 33, days: 365, icon: '⚙️' },
-  { id: 'mini', name: 'Майнер Mini', power: 100, income: 0.0035, price: 1, stars: 60, days: 365, icon: '⚙️' },
-  { id: 'pro', name: 'Майнер Pro', power: 300, income: 0.0105, price: 3, stars: 169, days: 365, icon: '⚙️' },
-  { id: 'ultra', name: 'Майнер Ultra', power: 500, income: 0.0175, price: 5, stars: 280, days: 365, icon: '⚙️' },
-  { id: 'giga', name: 'Майнер Giga', power: 2000, income: 0.07, price: 20, stars: 1096, days: 365, icon: '⚙️' },
+  { id: 'starter', name: 'Стартовый майнер', power: 50, income: 0.00175, price: 0.5, stars: 33, days: 365, color: '#22c55e' },
+  { id: 'mini', name: 'Майнер Mini', power: 100, income: 0.0035, price: 1, stars: 60, days: 365, color: '#3b82f6' },
+  { id: 'pro', name: 'Майнер Pro', power: 300, income: 0.0105, price: 3, stars: 169, days: 365, color: '#a855f7' },
+  { id: 'ultra', name: 'Майнер Ultra', power: 500, income: 0.0175, price: 5, stars: 280, days: 365, color: '#f59e0b' },
+  { id: 'giga', name: 'Майнер Giga', power: 2000, income: 0.07, price: 20, stars: 1096, days: 365, color: '#ef4444' },
 ]
 
 export function Shop({ user, onRefresh }: Props) {
@@ -38,6 +38,34 @@ export function Shop({ user, onRefresh }: Props) {
 
   return (
     <div style={{ padding: '0 12px', maxWidth: 400, margin: '0 auto' }}>
+      <style>{`
+        @keyframes spin {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+        @keyframes pulse {
+          0%, 100% { transform: scale(1); opacity: 1; }
+          50% { transform: scale(1.1); opacity: 0.8; }
+        }
+        @keyframes glow {
+          0%, 100% { box-shadow: 0 0 4px currentColor; }
+          50% { box-shadow: 0 0 12px currentColor; }
+        }
+        @keyframes bounce {
+          0%, 100% { transform: translateY(0); }
+          50% { transform: translateY(-3px); }
+        }
+        @keyframes blink {
+          0%, 100% { opacity: 1; }
+          50% { opacity: 0.3; }
+        }
+        .miner-spin { animation: spin 2s linear infinite; }
+        .miner-pulse { animation: pulse 1.5s ease-in-out infinite; }
+        .miner-glow { animation: glow 1.5s ease-in-out infinite; }
+        .miner-bounce { animation: bounce 1s ease-in-out infinite; }
+        .led-blink { animation: blink 0.8s ease-in-out infinite; }
+      `}</style>
+
       {/* Заголовок */}
       <div style={{
         display: 'flex',
@@ -50,8 +78,8 @@ export function Shop({ user, onRefresh }: Props) {
         <span style={{ fontWeight: 600, fontSize: 16 }}>Магазин майнеров</span>
       </div>
 
-      {/* Карточки майнеров */}
-      {miners.map((m) => {
+      {/* Карточки */}
+      {miners.map((m, idx) => {
         const canBuy = balance >= m.price
         return (
           <div
@@ -73,17 +101,18 @@ export function Shop({ user, onRefresh }: Props) {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: 18,
-                border: '1px solid #333'
+                fontSize: 16,
+                border: `1px solid ${m.color}`,
+                color: m.color
               }}>
-                {m.icon}
+                <span className="miner-spin">⚙️</span>
               </div>
 
               {/* Инфо */}
               <div style={{ flex: 1 }}>
                 <div style={{ fontWeight: 600, fontSize: 14, marginBottom: 2 }}>{m.name}</div>
                 <div style={{ fontSize: 11, color: '#22c55e' }}>
-                  {m.power} GH/s • +{m.income} GRAM/день • работает {m.days} дней
+                  {m.power} GH/s • +{m.income} GRAM/день • {m.days} дней
                 </div>
               </div>
 
@@ -107,12 +136,8 @@ export function Shop({ user, onRefresh }: Props) {
               </button>
             </div>
 
-            {/* Stars цена */}
-            <div style={{
-              display: 'flex',
-              justifyContent: 'flex-end',
-              marginTop: 8
-            }}>
+            {/* Stars */}
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 8 }}>
               <div style={{
                 display: 'flex',
                 alignItems: 'center',
@@ -129,39 +154,132 @@ export function Shop({ user, onRefresh }: Props) {
               </div>
             </div>
 
-            {/* Превью майнера */}
+            {/* Анимированное превью */}
             <div style={{
               marginTop: 10,
-              height: 32,
+              height: 40,
               background: '#0a0a0a',
               borderRadius: 6,
               border: '1px solid #222',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: 8
+              gap: 6,
+              overflow: 'hidden',
+              position: 'relative'
             }}>
-              {[...Array(Math.min(3, Math.floor(m.power / 50)))].map((_, i) => (
-                <div
-                  key={i}
-                  style={{
-                    width: 20, height: 16,
-                    background: 'linear-gradient(180deg, #333, #1a1a1a)',
-                    borderRadius: 2,
-                    border: '1px solid #22c55e',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontSize: 8
-                  }}
-                >
-                  ⚙️
-                </div>
-              ))}
+              {/* Разные анимации для разных майнеров */}
+              {m.id === 'starter' && (
+                <>
+                  <MinerUnit color={m.color} delay={0} type="basic" />
+                  <MinerUnit color={m.color} delay={0.2} type="basic" />
+                </>
+              )}
+              {m.id === 'mini' && (
+                <>
+                  <MinerUnit color={m.color} delay={0} type="dual" />
+                  <MinerUnit color={m.color} delay={0.15} type="dual" />
+                  <MinerUnit color={m.color} delay={0.3} type="dual" />
+                </>
+              )}
+              {m.id === 'pro' && (
+                <>
+                  <MinerUnit color={m.color} delay={0} type="rack" />
+                  <MinerUnit color={m.color} delay={0.1} type="rack" />
+                  <MinerUnit color={m.color} delay={0.2} type="rack" />
+                  <MinerUnit color={m.color} delay={0.3} type="rack" />
+                </>
+              )}
+              {m.id === 'ultra' && (
+                <>
+                  <MinerUnit color={m.color} delay={0} type="tower" />
+                  <MinerUnit color={m.color} delay={0.1} type="tower" />
+                  <MinerUnit color={m.color} delay={0.2} type="tower" />
+                </>
+              )}
+              {m.id === 'giga' && (
+                <>
+                  <MinerUnit color={m.color} delay={0} type="mega" />
+                  <MinerUnit color={m.color} delay={0.08} type="mega" />
+                  <MinerUnit color={m.color} delay={0.16} type="mega" />
+                  <MinerUnit color={m.color} delay={0.24} type="mega" />
+                  <MinerUnit color={m.color} delay={0.32} type="mega" />
+                </>
+              )}
             </div>
           </div>
         )
       })}
     </div>
   )
+}
+
+function MinerUnit({ color, delay, type }: { color: string; delay: number; type: string }) {
+  const baseStyle: React.CSSProperties = {
+    background: 'linear-gradient(180deg, #2a2a2a, #1a1a1a)',
+    border: `1px solid ${color}`,
+    borderRadius: 2,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'relative',
+    animationDelay: `${delay}s`
+  }
+
+  if (type === 'basic') {
+    return (
+      <div className="miner-bounce" style={{ ...baseStyle, width: 22, height: 16, animationDelay: `${delay}s` }}>
+        <div className="led-blink" style={{ width: 4, height: 4, background: color, borderRadius: '50%', animationDelay: `${delay}s` }} />
+      </div>
+    )
+  }
+
+  if (type === 'dual') {
+    return (
+      <div className="miner-pulse" style={{ ...baseStyle, width: 20, height: 18, animationDelay: `${delay}s` }}>
+        <div style={{ display: 'flex', gap: 2 }}>
+          <div className="led-blink" style={{ width: 3, height: 3, background: color, borderRadius: '50%', animationDelay: `${delay}s` }} />
+          <div className="led-blink" style={{ width: 3, height: 3, background: color, borderRadius: '50%', animationDelay: `${delay + 0.2}s` }} />
+        </div>
+      </div>
+    )
+  }
+
+  if (type === 'rack') {
+    return (
+      <div className="miner-glow" style={{ ...baseStyle, width: 16, height: 22, animationDelay: `${delay}s`, color }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+          <div className="led-blink" style={{ width: 8, height: 2, background: color, animationDelay: `${delay}s` }} />
+          <div className="led-blink" style={{ width: 8, height: 2, background: color, animationDelay: `${delay + 0.1}s` }} />
+          <div className="led-blink" style={{ width: 8, height: 2, background: color, animationDelay: `${delay + 0.2}s` }} />
+        </div>
+      </div>
+    )
+  }
+
+  if (type === 'tower') {
+    return (
+      <div className="miner-bounce" style={{ ...baseStyle, width: 18, height: 26, animationDelay: `${delay}s` }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 1, alignItems: 'center' }}>
+          <div className="miner-spin" style={{ fontSize: 8, animationDelay: `${delay}s` }}>⚙️</div>
+          <div className="led-blink" style={{ width: 6, height: 2, background: color, animationDelay: `${delay}s` }} />
+          <div className="led-blink" style={{ width: 6, height: 2, background: color, animationDelay: `${delay + 0.15}s` }} />
+        </div>
+      </div>
+    )
+  }
+
+  if (type === 'mega') {
+    return (
+      <div className="miner-pulse" style={{ ...baseStyle, width: 14, height: 28, animationDelay: `${delay}s` }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+          {[0, 1, 2, 3, 4].map(i => (
+            <div key={i} className="led-blink" style={{ width: 8, height: 2, background: color, animationDelay: `${delay + i * 0.1}s` }} />
+          ))}
+        </div>
+      </div>
+    )
+  }
+
+  return null
 }
