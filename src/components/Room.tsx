@@ -56,6 +56,12 @@ export function Room({ user, onClaim }: Props) {
         justifyContent: 'space-between',
         alignItems: 'center'
       }}>
+
+
+<div style={{ fontSize: 11, color: '#888', marginTop: 2 }}>
+  Накоплено: +{pendingIncome.toFixed(6)} GRAM
+</div>
+        
         <div>
           <div style={{ fontSize: 16, fontWeight: 700, color: '#f5c542' }}>
             {user.balanceGram?.toFixed(8) ?? '0.00000000'} GRAM
